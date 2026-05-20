@@ -1,0 +1,7 @@
+
+pymysql
+flask
+sqlalchemy
+pymysql
+uvicorn
+mysql-connector-python

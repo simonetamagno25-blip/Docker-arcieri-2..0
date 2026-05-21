@@ -1,1 +1,784 @@
-Frontend OK
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Arcieri - Area Coach</title>
+    <style>
+      :root {
+        --bg: #f4f6f8;
+        --card: #ffffff;
+        --line: #d6dbe1;
+        --ink: #1d2430;
+        --muted: #5f6773;
+        --btn: #222b38;
+        --btn-alt: #0f766e;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      }
+
+      .app {
+        max-width: 1180px;
+        margin: 18px auto;
+        padding: 12px;
+      }
+
+      .header {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 14px;
+        margin-bottom: 12px;
+      }
+
+      .header h1 {
+        margin: 0;
+        font-size: 1.25rem;
+      }
+
+      .header p {
+        margin: 6px 0 0;
+        color: var(--muted);
+      }
+
+      .tabs {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .tab-btn {
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--ink);
+        border-radius: 9px;
+        padding: 10px 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .tab-btn.active {
+        background: var(--btn);
+        color: #fff;
+      }
+
+      .view {
+        display: none;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 14px;
+      }
+
+      .view.active {
+        display: block;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .stack {
+        display: grid;
+        gap: 10px;
+      }
+
+      label {
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+
+      input,
+      select {
+        width: 100%;
+        margin-top: 4px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 9px 10px;
+        font: inherit;
+      }
+
+      button {
+        border: none;
+        border-radius: 8px;
+        padding: 10px 12px;
+        background: var(--btn);
+        color: #fff;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      button.alt {
+        background: var(--btn-alt);
+      }
+
+      button.ghost {
+        background: #ebeff3;
+        color: var(--ink);
+      }
+
+      .actions {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .output {
+        border: 1px dashed var(--line);
+        border-radius: 8px;
+        padding: 10px;
+        min-height: 110px;
+        background: #fcfdff;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th,
+      td {
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        padding: 8px 6px;
+        font-size: 0.92rem;
+        vertical-align: top;
+      }
+
+      th {
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+
+      .avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 6px;
+        object-fit: cover;
+        border: 1px solid var(--line);
+        background: #eef1f4;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .stat {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 10px;
+        background: #fafbfc;
+      }
+
+      .stat small {
+        color: var(--muted);
+        display: block;
+      }
+
+      .stat strong {
+        font-size: 1.3rem;
+      }
+
+      .msg {
+        margin: 0;
+        color: var(--muted);
+      }
+
+      .row-end {
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      @media (max-width: 980px) {
+        .grid-2,
+        .grid-3,
+        .stats,
+        .actions,
+        .tabs {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <header class="header">
+        <h1>Area Coach Arcieri</h1>
+        <p>Sezioni separate: qui aggiungi, qui controlli, qui sistemi allenamenti.</p>
+      </header>
+
+      <nav class="tabs">
+        <button class="tab-btn active" data-view="view-athletes">Atleti</button>
+        <button class="tab-btn" data-view="view-controls">Controlli</button>
+        <button class="tab-btn" data-view="view-trainings">Allenamenti</button>
+      </nav>
+
+      <section id="view-athletes" class="view active">
+        <h2>Atleti</h2>
+        <div class="grid-2">
+          <label>
+            ID atleta
+            <input id="athleteId" type="number" min="1" placeholder="Es. 12" />
+          </label>
+          <label>
+            Nome atleta
+            <input id="athleteName" type="text" placeholder="Es. Marco Bianchi" />
+          </label>
+        </div>
+        <div class="grid-2" style="margin-top: 10px">
+          <label>
+            Categoria
+            <input id="athleteCategory" type="text" placeholder="Es. Olimpico" />
+          </label>
+          <label>
+            Email
+            <input id="athleteEmail" type="text" placeholder="Es. atleta@mail.com" />
+          </label>
+        </div>
+        <div class="grid-2" style="margin-top: 10px">
+          <label>
+            Foto atleta
+            <input id="athletePhoto" type="file" accept="image/*" />
+          </label>
+          <div class="row-end">
+            <button id="btnClearFields" class="ghost">Pulisci Campi</button>
+          </div>
+        </div>
+
+        <div class="actions" style="margin-top: 10px">
+          <button id="btnAddAthlete">Aggiungi Atleta</button>
+          <button id="btnListAthletes">Elenco Atleti</button>
+          <button id="btnViewAthlete">Scheda ID</button>
+          <button id="btnDeleteAthlete">Elimina ID</button>
+          <button id="btnUpdateAthlete" class="alt">Modifica ID</button>
+        </div>
+
+        <div id="athletesOutput" class="output" style="margin-top: 12px"></div>
+      </section>
+
+      <section id="view-controls" class="view">
+        <h2>Controlli</h2>
+        <div class="stats" id="statsArea"></div>
+
+        <div class="grid-3" style="margin-top: 12px">
+          <label>
+            Cerca atleta per ID
+            <input id="checkId" type="number" min="1" placeholder="Es. 12" />
+          </label>
+          <div>
+            <button id="btnCheckAthlete">Controlla Scheda</button>
+          </div>
+          <div>
+            <button id="btnDataQuality" class="ghost">Controlla Qualita Dati</button>
+          </div>
+        </div>
+
+        <div id="controlsOutput" class="output" style="margin-top: 12px"></div>
+      </section>
+
+      <section id="view-trainings" class="view">
+        <h2>Allenamenti</h2>
+        <div class="grid-3">
+          <label>
+            ID atleta
+            <input id="trainingAthleteId" type="number" min="1" placeholder="Es. 12" />
+          </label>
+          <label>
+            Data
+            <input id="trainingDate" type="date" />
+          </label>
+          <label>
+            Stato
+            <select id="trainingStatus">
+              <option value="da_fare">Da fare</option>
+              <option value="fatto">Fatto</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid-2" style="margin-top: 10px">
+          <label>
+            Titolo allenamento
+            <input id="trainingTitle" type="text" placeholder="Es. Sessione tecnica 18m" />
+          </label>
+          <label>
+            Focus
+            <input id="trainingFocus" type="text" placeholder="Es. Rilascio e postura" />
+          </label>
+        </div>
+
+        <div class="actions" style="margin-top: 10px">
+          <button id="btnAddTraining">Aggiungi Allenamento</button>
+          <button id="btnListTrainings">Elenco Allenamenti</button>
+          <button id="btnOnlyToday">Allenamenti Oggi</button>
+          <button id="btnDeleteTraining">Elimina Allenamento</button>
+          <button id="btnMarkDone" class="alt">Segna Fatto</button>
+        </div>
+
+        <div class="grid-2" style="margin-top: 10px">
+          <label>
+            ID allenamento (per elimina/fatto)
+            <input id="trainingIdAction" type="number" min="1" placeholder="Es. 5" />
+          </label>
+          <div class="row-end">
+            <button id="btnClearTrainings" class="ghost">Svuota Tutti Allenamenti</button>
+          </div>
+        </div>
+
+        <div id="trainingsOutput" class="output" style="margin-top: 12px"></div>
+      </section>
+    </main>
+
+    <script>
+      const ATHLETES_KEY = "arcieri.atleti";
+      const TRAININGS_KEY = "arcieri.allenamenti";
+
+      const tabs = document.querySelectorAll(".tab-btn");
+      const views = document.querySelectorAll(".view");
+
+      const athleteIdInput = document.getElementById("athleteId");
+      const athleteNameInput = document.getElementById("athleteName");
+      const athleteCategoryInput = document.getElementById("athleteCategory");
+      const athleteEmailInput = document.getElementById("athleteEmail");
+      const athletePhotoInput = document.getElementById("athletePhoto");
+      const athletesOutput = document.getElementById("athletesOutput");
+
+      const statsArea = document.getElementById("statsArea");
+      const checkIdInput = document.getElementById("checkId");
+      const controlsOutput = document.getElementById("controlsOutput");
+
+      const trainingAthleteIdInput = document.getElementById("trainingAthleteId");
+      const trainingDateInput = document.getElementById("trainingDate");
+      const trainingStatusInput = document.getElementById("trainingStatus");
+      const trainingTitleInput = document.getElementById("trainingTitle");
+      const trainingFocusInput = document.getElementById("trainingFocus");
+      const trainingIdActionInput = document.getElementById("trainingIdAction");
+      const trainingsOutput = document.getElementById("trainingsOutput");
+
+      const todayISO = new Date().toISOString().slice(0, 10);
+      trainingDateInput.value = todayISO;
+
+      function load(key) {
+        try {
+          return JSON.parse(localStorage.getItem(key) || "[]");
+        } catch {
+          return [];
+        }
+      }
+
+      function save(key, value) {
+        localStorage.setItem(key, JSON.stringify(value));
+      }
+
+      function ensureStorage() {
+        if (!localStorage.getItem(ATHLETES_KEY)) save(ATHLETES_KEY, []);
+        if (!localStorage.getItem(TRAININGS_KEY)) save(TRAININGS_KEY, []);
+      }
+
+      function readPositiveInt(value) {
+        const n = Number(value);
+        return Number.isInteger(n) && n > 0 ? n : null;
+      }
+
+      function photoCell(photo) {
+        if (!photo) return "-";
+        return `<img class="avatar" src="${photo}" alt="Foto atleta" />`;
+      }
+
+      function readPhotoAsDataUrl(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ""));
+          reader.onerror = () => reject(new Error("Errore lettura immagine."));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function athleteById(id) {
+        return load(ATHLETES_KEY).find((a) => a.id === id);
+      }
+
+      function printAthletesList(list) {
+        if (!list.length) {
+          athletesOutput.innerHTML = `<p class="msg">Nessun atleta presente.</p>`;
+          return;
+        }
+        const rows = list
+          .map(
+            (a) =>
+              `<tr>
+                <td>${a.id}</td>
+                <td>${a.name}</td>
+                <td>${a.category || "-"}</td>
+                <td>${a.email || "-"}</td>
+                <td>${photoCell(a.photo)}</td>
+              </tr>`
+          )
+          .join("");
+        athletesOutput.innerHTML = `
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Nome</th><th>Categoria</th><th>Email</th><th>Foto</th></tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      }
+
+      function printAthleteCard(athlete) {
+        athletesOutput.innerHTML = `
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Nome</th><th>Categoria</th><th>Email</th><th>Foto</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>${athlete.id}</td>
+                <td>${athlete.name}</td>
+                <td>${athlete.category || "-"}</td>
+                <td>${athlete.email || "-"}</td>
+                <td>${photoCell(athlete.photo)}</td>
+              </tr>
+            </tbody>
+          </table>
+        `;
+      }
+
+      function printAthleteMessage(text) {
+        athletesOutput.innerHTML = `<p class="msg">${text}</p>`;
+      }
+
+      function printControlsMessage(text) {
+        controlsOutput.innerHTML = `<p class="msg">${text}</p>`;
+      }
+
+      function printTrainingsMessage(text) {
+        trainingsOutput.innerHTML = `<p class="msg">${text}</p>`;
+      }
+
+      function renderStats() {
+        const athletes = load(ATHLETES_KEY);
+        const trainings = load(TRAININGS_KEY);
+        const withPhoto = athletes.filter((a) => !!a.photo).length;
+        const withoutEmail = athletes.filter((a) => !a.email).length;
+        const todayTrainings = trainings.filter((t) => t.date === todayISO).length;
+        const done = trainings.filter((t) => t.status === "fatto").length;
+
+        statsArea.innerHTML = `
+          <article class="stat"><small>Atleti Totali</small><strong>${athletes.length}</strong></article>
+          <article class="stat"><small>Atleti con Foto</small><strong>${withPhoto}</strong></article>
+          <article class="stat"><small>Atleti senza Email</small><strong>${withoutEmail}</strong></article>
+          <article class="stat"><small>Allenamenti Oggi</small><strong>${todayTrainings}</strong></article>
+          <article class="stat"><small>Allenamenti Totali</small><strong>${trainings.length}</strong></article>
+          <article class="stat"><small>Allenamenti Fatti</small><strong>${done}</strong></article>
+          <article class="stat"><small>Allenamenti da Fare</small><strong>${trainings.length - done}</strong></article>
+          <article class="stat"><small>Data Sistema</small><strong>${todayISO}</strong></article>
+        `;
+      }
+
+      function clearAthleteFields() {
+        athleteIdInput.value = "";
+        athleteNameInput.value = "";
+        athleteCategoryInput.value = "";
+        athleteEmailInput.value = "";
+        athletePhotoInput.value = "";
+      }
+
+      function trainingsWithAthleteName(list) {
+        return list.map((t) => {
+          const athlete = athleteById(t.athleteId);
+          return { ...t, athleteName: athlete ? athlete.name : "ID non trovato" };
+        });
+      }
+
+      function printTrainings(list) {
+        if (!list.length) {
+          printTrainingsMessage("Nessun allenamento presente.");
+          return;
+        }
+        const rows = trainingsWithAthleteName(list)
+          .map(
+            (t) =>
+              `<tr>
+                <td>${t.id}</td>
+                <td>${t.athleteId}</td>
+                <td>${t.athleteName}</td>
+                <td>${t.date}</td>
+                <td>${t.title}</td>
+                <td>${t.focus || "-"}</td>
+                <td>${t.status}</td>
+              </tr>`
+          )
+          .join("");
+        trainingsOutput.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>ID Allenamento</th>
+                <th>ID Atleta</th>
+                <th>Nome Atleta</th>
+                <th>Data</th>
+                <th>Titolo</th>
+                <th>Focus</th>
+                <th>Stato</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      }
+
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          tabs.forEach((t) => t.classList.remove("active"));
+          views.forEach((v) => v.classList.remove("active"));
+          tab.classList.add("active");
+          document.getElementById(tab.dataset.view).classList.add("active");
+          renderStats();
+        });
+      });
+
+      document.getElementById("btnClearFields").addEventListener("click", () => {
+        clearAthleteFields();
+      });
+
+      document.getElementById("btnAddAthlete").addEventListener("click", async () => {
+        const id = readPositiveInt(athleteIdInput.value);
+        const name = athleteNameInput.value.trim();
+        const category = athleteCategoryInput.value.trim();
+        const email = athleteEmailInput.value.trim();
+        const photoFile = athletePhotoInput.files && athletePhotoInput.files[0];
+
+        if (!id) return printAthleteMessage("Inserisci ID atleta valido.");
+        if (!name) return printAthleteMessage("Inserisci nome atleta.");
+
+        const athletes = load(ATHLETES_KEY);
+        if (athletes.some((a) => a.id === id)) {
+          return printAthleteMessage(`ID ${id} gia presente. Usa Modifica ID.`);
+        }
+
+        let photo = "";
+        if (photoFile) {
+          try {
+            photo = await readPhotoAsDataUrl(photoFile);
+          } catch {
+            return printAthleteMessage("Errore lettura foto.");
+          }
+        }
+
+        const athlete = { id, name, category, email, photo };
+        athletes.push(athlete);
+        save(ATHLETES_KEY, athletes);
+        printAthleteCard(athlete);
+        renderStats();
+        athletePhotoInput.value = "";
+      });
+
+      document.getElementById("btnListAthletes").addEventListener("click", () => {
+        printAthletesList(load(ATHLETES_KEY));
+      });
+
+      document.getElementById("btnViewAthlete").addEventListener("click", () => {
+        const id = readPositiveInt(athleteIdInput.value);
+        if (!id) return printAthleteMessage("Inserisci ID atleta valido.");
+
+        const athlete = athleteById(id);
+        if (!athlete) return printAthleteMessage(`Atleta ID ${id} non trovato.`);
+
+        athleteNameInput.value = athlete.name || "";
+        athleteCategoryInput.value = athlete.category || "";
+        athleteEmailInput.value = athlete.email || "";
+        athletePhotoInput.value = "";
+        printAthleteCard(athlete);
+      });
+
+      document.getElementById("btnDeleteAthlete").addEventListener("click", () => {
+        const id = readPositiveInt(athleteIdInput.value);
+        if (!id) return printAthleteMessage("Inserisci ID atleta valido.");
+
+        const athletes = load(ATHLETES_KEY);
+        const filtered = athletes.filter((a) => a.id !== id);
+        if (filtered.length === athletes.length) {
+          return printAthleteMessage(`Nessun atleta eliminato: ID ${id} non trovato.`);
+        }
+
+        save(ATHLETES_KEY, filtered);
+        printAthleteMessage(`Atleta ID ${id} eliminato.`);
+        renderStats();
+      });
+
+      document.getElementById("btnUpdateAthlete").addEventListener("click", async () => {
+        const id = readPositiveInt(athleteIdInput.value);
+        if (!id) return printAthleteMessage("Inserisci ID atleta valido.");
+
+        const athletes = load(ATHLETES_KEY);
+        const index = athletes.findIndex((a) => a.id === id);
+        if (index === -1) return printAthleteMessage(`Atleta ID ${id} non trovato.`);
+
+        const nextName = athleteNameInput.value.trim();
+        const nextCategory = athleteCategoryInput.value.trim();
+        const nextEmail = athleteEmailInput.value.trim();
+        const photoFile = athletePhotoInput.files && athletePhotoInput.files[0];
+        if (!nextName && !nextCategory && !nextEmail && !photoFile) {
+          return printAthleteMessage("Inserisci almeno un campo da modificare.");
+        }
+
+        if (nextName) athletes[index].name = nextName;
+        if (nextCategory) athletes[index].category = nextCategory;
+        if (nextEmail) athletes[index].email = nextEmail;
+        if (photoFile) {
+          try {
+            athletes[index].photo = await readPhotoAsDataUrl(photoFile);
+          } catch {
+            return printAthleteMessage("Errore lettura foto.");
+          }
+        }
+
+        save(ATHLETES_KEY, athletes);
+        printAthleteCard(athletes[index]);
+        renderStats();
+        athletePhotoInput.value = "";
+      });
+
+      document.getElementById("btnCheckAthlete").addEventListener("click", () => {
+        const id = readPositiveInt(checkIdInput.value);
+        if (!id) return printControlsMessage("Inserisci ID valido per controllo.");
+
+        const athlete = athleteById(id);
+        if (!athlete) return printControlsMessage(`Atleta ID ${id} non trovato.`);
+
+        const issues = [];
+        if (!athlete.name) issues.push("Nome mancante");
+        if (!athlete.category) issues.push("Categoria mancante");
+        if (!athlete.email) issues.push("Email mancante");
+        if (!athlete.photo) issues.push("Foto mancante");
+
+        controlsOutput.innerHTML = `
+          <p class="msg"><strong>Atleta:</strong> ${athlete.name} (ID ${athlete.id})</p>
+          <p class="msg"><strong>Controllo:</strong> ${issues.length ? issues.join(", ") : "Scheda completa"}</p>
+        `;
+      });
+
+      document.getElementById("btnDataQuality").addEventListener("click", () => {
+        const athletes = load(ATHLETES_KEY);
+        if (!athletes.length) return printControlsMessage("Nessun atleta da controllare.");
+
+        const issues = athletes
+          .map((a) => {
+            const missing = [];
+            if (!a.name) missing.push("nome");
+            if (!a.category) missing.push("categoria");
+            if (!a.email) missing.push("email");
+            if (!a.photo) missing.push("foto");
+            if (!missing.length) return null;
+            return `ID ${a.id} (${a.name || "senza nome"}): manca ${missing.join(", ")}`;
+          })
+          .filter(Boolean);
+
+        if (!issues.length) return printControlsMessage("Qualita dati OK: nessuna anomalia.");
+        controlsOutput.innerHTML = issues.map((i) => `<p class="msg">${i}</p>`).join("");
+      });
+
+      function nextTrainingId(list) {
+        if (!list.length) return 1;
+        return Math.max(...list.map((t) => t.id)) + 1;
+      }
+
+      document.getElementById("btnAddTraining").addEventListener("click", () => {
+        const athleteId = readPositiveInt(trainingAthleteIdInput.value);
+        const date = trainingDateInput.value;
+        const title = trainingTitleInput.value.trim();
+        const focus = trainingFocusInput.value.trim();
+        const status = trainingStatusInput.value;
+
+        if (!athleteId) return printTrainingsMessage("Inserisci ID atleta valido.");
+        if (!athleteById(athleteId)) {
+          return printTrainingsMessage(`Atleta ID ${athleteId} non esiste.`);
+        }
+        if (!date) return printTrainingsMessage("Inserisci data allenamento.");
+        if (!title) return printTrainingsMessage("Inserisci titolo allenamento.");
+
+        const trainings = load(TRAININGS_KEY);
+        const newTraining = {
+          id: nextTrainingId(trainings),
+          athleteId,
+          date,
+          title,
+          focus,
+          status,
+        };
+        trainings.push(newTraining);
+        save(TRAININGS_KEY, trainings);
+        printTrainings([newTraining]);
+        renderStats();
+      });
+
+      document.getElementById("btnListTrainings").addEventListener("click", () => {
+        printTrainings(load(TRAININGS_KEY));
+      });
+
+      document.getElementById("btnOnlyToday").addEventListener("click", () => {
+        const today = load(TRAININGS_KEY).filter((t) => t.date === todayISO);
+        printTrainings(today);
+      });
+
+      document.getElementById("btnDeleteTraining").addEventListener("click", () => {
+        const trainingId = readPositiveInt(trainingIdActionInput.value);
+        if (!trainingId) return printTrainingsMessage("Inserisci ID allenamento valido.");
+
+        const trainings = load(TRAININGS_KEY);
+        const filtered = trainings.filter((t) => t.id !== trainingId);
+        if (filtered.length === trainings.length) {
+          return printTrainingsMessage(`Allenamento ID ${trainingId} non trovato.`);
+        }
+        save(TRAININGS_KEY, filtered);
+        printTrainingsMessage(`Allenamento ID ${trainingId} eliminato.`);
+        renderStats();
+      });
+
+      document.getElementById("btnMarkDone").addEventListener("click", () => {
+        const trainingId = readPositiveInt(trainingIdActionInput.value);
+        if (!trainingId) return printTrainingsMessage("Inserisci ID allenamento valido.");
+
+        const trainings = load(TRAININGS_KEY);
+        const idx = trainings.findIndex((t) => t.id === trainingId);
+        if (idx === -1) return printTrainingsMessage(`Allenamento ID ${trainingId} non trovato.`);
+
+        trainings[idx].status = "fatto";
+        save(TRAININGS_KEY, trainings);
+        printTrainings([trainings[idx]]);
+        renderStats();
+      });
+
+      document.getElementById("btnClearTrainings").addEventListener("click", () => {
+        save(TRAININGS_KEY, []);
+        printTrainingsMessage("Tutti gli allenamenti sono stati rimossi.");
+        renderStats();
+      });
+
+      ensureStorage();
+      renderStats();
+      printAthletesList(load(ATHLETES_KEY));
+      printTrainings(load(TRAININGS_KEY));
+    </script>
+  </body>
+</html>
